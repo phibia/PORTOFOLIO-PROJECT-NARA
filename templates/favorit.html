@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}
+Destinasi Favorit — NARA
+{% endblock %}
+
+{% block content %}
+<section class="destination-header">
+    <div class="container">
+        <div class="destination-label">NARA FAVORIT</div>
+        <h1>Destinasi Favoritmu</h1>
+        <p>Simpan dan bandingkan destinasi impian sebelum menyusun rencana perjalanan.</p>
+    </div>
+</section>
+
+<section class="destinations">
+    <div class="container">
+
+        {% if destinations %}
+        <div class="fav-summary-bar">
+            <div class="fav-summary-info">
+                <span>Total Tersimpan: <strong>{{ destinations|length }} Destinasi</strong></span>
+                <span>Akumulasi Estimasi Budget: <strong>{{ total_budget_min|rupiah }} - {{ total_budget_max|rupiah }}</strong></span>
+            </div>
+
+            <form method="POST" action="{{ url_for('clear_favorit') }}" onsubmit="return confirm('Hapus semua destinasi dari daftar favorit?');">
+                <button type="submit" class="btn-outline-reset">
+                    Kosongkan Favorit
+                </button>
+            </form>
+        </div>
+
+        <div class="destination-grid">
+            {% for destination in destinations %}
+            <div class="destination-card">
+                <div class="destination-image">
+                    <img src="{{ url_for('static', filename=destination.image_path) }}"
+                         alt="{{ destination.name }}"
+                         loading="lazy"
+                         data-fallback="{{ url_for('static', filename='images/destination-fallback.svg') }}"
+                         onerror="this.onerror=null;this.src=this.dataset.fallback;">
+                    <span>{{ destination.province }}</span>
+
+                    <form method="POST" action="{{ url_for('toggle_favorit', id=destination.id) }}" class="fav-card-form">
+                        <input type="hidden" name="next" value="{{ url_for('favorit') }}">
+                        <button type="submit" class="fav-icon-btn is-favorite" aria-label="Hapus dari Favorit" title="Hapus dari Favorit">♥</button>
+                    </form>
+                </div>
+
+                <div class="destination-content">
+                    <div class="destination-category">{{ destination.category }}</div>
+                    <h3>{{ destination.name }}</h3>
+                    <p>{{ destination.description }}</p>
+
+                    <div class="destination-info">
+                        <span>💰 {{ destination.budget }}</span>
+                        <span>⏱️ {{ destination.duration }}</span>
+                    </div>
+
+                    <div class="fav-card-actions">
+                        <a href="/destinasi/{{ destination.id }}" class="detail-button">Lihat Detail →</a>
+                        <a href="{{ url_for('itinerary', id=destination.id) }}" class="btn-primary itinerary-button">✦ Buat Itinerary →</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="hasil-kosong">
+            <div class="empty-icon">♡</div>
+            <h3>Belum ada destinasi favorit</h3>
+            <p>Klik ikon hati (♡) pada katalog destinasi atau halaman detail untuk menyimpannya di sini.</p>
+            <div class="hero-buttons" style="justify-content: center; margin-top: 20px;">
+                <a href="/destinasi" class="btn-primary">Jelajahi Katalog Destinasi</a>
+                <a href="/rekomendasi" class="btn-secondary" style="border: 1px solid #168c83;">Cari Rekomendasi NARA</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

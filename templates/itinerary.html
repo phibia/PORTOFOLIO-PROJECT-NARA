@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}
+Itinerary {{ destination.name }} — NARA
+{% endblock %}
+
+{% block content %}
+<section class="destination-header itinerary-hero no-print">
+    <div class="container">
+        <div class="destination-label">NARA ITINERARY</div>
+        <h1>Rencana Perjalananmu</h1>
+        <p>NARA menyusun rencana perjalanan berdasarkan aktivitas yang tersedia di <strong>{{ destination.name }}</strong>.</p>
+    </div>
+</section>
+
+<section class="itinerary-section">
+    <div class="container">
+        <div class="itinerary-destination no-print">
+            <div>
+                <span class="result-kicker">DESTINASI TERPILIH</span>
+                <h2>{{ destination.name }}</h2>
+                <p>📍 {{ destination.province }} · {{ destination.category }} · 💰 {{ destination.budget }} / orang</p>
+            </div>
+            <a href="{{ url_for('detail_destinasi', id=destination.id) }}" class="back-button">← Lihat Detail</a>
+        </div>
+
+        <form class="itinerary-form no-print" method="POST">
+            <div class="itinerary-form-fields">
+                <div>
+                    <label for="jumlah_hari">Berapa hari perjalanan?</label>
+                    <select name="jumlah_hari" id="jumlah_hari">
+                        {% for hari in range(1, 8) %}
+                        <option value="{{ hari }}" {% if jumlah_hari|int == hari %}selected{% endif %}>{{ hari }} Hari</option>
+                        {% endfor %}
+                    </select>
+                    <small>Durasi rekomendasi: {{ destination.duration }}</small>
+                </div>
+                <div>
+                    <label for="jumlah_orang">Jumlah Peserta (Orang)</label>
+                    <input type="number" name="jumlah_orang" id="jumlah_orang" min="1" max="100" value="{{ jumlah_orang }}">
+                    <small>Untuk kalkulasi total estimasi biaya</small>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">✦ Susun Itinerary &amp; Hitung Biaya</button>
+        </form>
+
+        <div class="budget-calculator-card" id="budget-calculator" data-budget-min="{{ destination.budget_min }}" data-budget-max="{{ destination.budget_max }}">
+            <div class="calculator-header">
+                <div>
+                    <span class="result-kicker">KALKULATOR ESTIMASI BIAYA</span>
+                    <h3>Rincian Perkiraan Budget Perjalanan</h3>
+                </div>
+                <div class="calculator-pax-control no-print">
+                    <label for="calc-pax-live">Jumlah Orang:</label>
+                    <input type="number" id="calc-pax-live" min="1" max="100" value="{{ jumlah_orang }}">
+                </div>
+            </div>
+            <div class="calculator-grid">
+                <div class="calc-stat">
+                    <span>Estimasi per Orang</span><strong>{{ destination.budget }}</strong>
+                    <small>Basis data destinasi ({{ destination.duration }})</small>
+                </div>
+                <div class="calc-stat">
+                    <span>Jumlah Peserta</span><strong id="calc-pax-display">{{ jumlah_orang }} Orang</strong>
+                    <small>Durasi dipilih: {{ jumlah_hari }} Hari</small>
+                </div>
+                <div class="calc-stat calc-stat-highlight">
+                    <span>Total Estimasi Biaya (<span id="calc-pax-label">{{ jumlah_orang }}</span> Orang)</span>
+                    <strong id="calc-total-range">{{ estimasi_biaya.total_min|rupiah }} - {{ estimasi_biaya.total_max|rupiah }}</strong>
+                    <small>Rata-rata tengah: <span id="calc-total-avg">{{ estimasi_biaya.total_rata_rata|rupiah }}</span></small>
+                </div>
+            </div>
+        </div>
+
+        {% if hasil_itinerary %}
+        <div class="itinerary-result">
+            <div class="print-only-header">
+                <div class="print-brand">NARA — Nusantara Artificial Recommendation Assistant</div>
+                <h1>Rencana Perjalanan (Itinerary): {{ destination.name }}</h1>
+                <p><strong>Provinsi:</strong> {{ destination.province }} | <strong>Kategori:</strong> {{ destination.category }} | <strong>Durasi:</strong> {{ jumlah_hari }} Hari | <strong>Peserta:</strong> <span id="print-pax-text">{{ jumlah_orang }}</span> Orang</p>
+                <p><strong>Total Estimasi Biaya:</strong> <span id="print-budget-text">{{ estimasi_biaya.total_min|rupiah }} - {{ estimasi_biaya.total_max|rupiah }}</span></p>
+            </div>
+            <div class="result-heading no-print">
+                <div>
+                    <span class="result-kicker">HASIL PERENCANAAN</span>
+                    <h2 class="hasil-title">Itinerary {{ destination.name }}</h2>
+                </div>
+                <div class="itinerary-actions">
+                    <span class="result-note">{{ jumlah_hari }} HARI · {{ jumlah_orang }} ORANG</span>
+                    <button type="button" class="btn-print-pdf" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+                </div>
+            </div>
+            <div class="itinerary-list">
+                {% for hari in hasil_itinerary %}
+                <div class="itinerary-day">
+                    <div class="day-number"><span>HARI</span>{{ hari.day }}</div>
+                    <div class="day-content">
+                        {% for item in hari["items"] %}
+                        <div class="itinerary-item">
+                            <div class="itinerary-time">{{ item.time }}</div>
+                            <div>
+                                <div class="itinerary-period">{{ item.period }}</div>
+                                <h3>{{ item.title }}</h3>
+                                <p>{{ item.description }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="itinerary-note">
+                <strong>✦ Catatan NARA</strong>
+                <p>Itinerary ini merupakan rencana otomatis berbasis aturan dari data aktivitas destinasi. Waktu dan estimasi biaya dapat disesuaikan dengan kondisi cuaca, jam operasional, dan kebutuhan perjalanan.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const calcBox = document.getElementById("budget-calculator");
+    const liveInput = document.getElementById("calc-pax-live");
+    const formInput = document.getElementById("jumlah_orang");
+    if (!calcBox || !liveInput) return;
+
+    const minPerPerson = parseInt(calcBox.dataset.budgetMin, 10) || 0;
+    const maxPerPerson = parseInt(calcBox.dataset.budgetMax, 10) || 0;
+
+    function formatRupiah(num) {
+        return "Rp" + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function updateCalculator(paxVal) {
+        let pax = parseInt(paxVal, 10);
+        if (isNaN(pax) || pax < 1) pax = 1;
+        if (pax > 100) pax = 100;
+
+        const totalMin = minPerPerson * pax;
+        const totalMax = maxPerPerson * pax;
+        const totalAvg = Math.floor((minPerPerson + maxPerPerson) / 2) * pax;
+
+        const rangeText = formatRupiah(totalMin) + " - " + formatRupiah(totalMax);
+        const avgText = formatRupiah(totalAvg);
+
+        const paxDisplay = document.getElementById("calc-pax-display");
+        const paxLabel = document.getElementById("calc-pax-label");
+        const totalRangeEl = document.getElementById("calc-total-range");
+        const totalAvgEl = document.getElementById("calc-total-avg");
+        const printPax = document.getElementById("print-pax-text");
+        const printBudget = document.getElementById("print-budget-text");
+
+        if (paxDisplay) paxDisplay.textContent = pax + " Orang";
+        if (paxLabel) paxLabel.textContent = pax;
+        if (totalRangeEl) totalRangeEl.textContent = rangeText;
+        if (totalAvgEl) totalAvgEl.textContent = avgText;
+        if (printPax) printPax.textContent = pax;
+        if (printBudget) printBudget.textContent = rangeText;
+        if (formInput) formInput.value = pax;
+    }
+
+    liveInput.addEventListener("input", function () {
+        updateCalculator(this.value);
+    });
+
+    if (formInput) {
+        formInput.addEventListener("input", function () {
+            liveInput.value = this.value;
+            updateCalculator(this.value);
+        });
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}
+Tentang NARA — Nusantara Artificial Recommendation Assistant
+{% endblock %}
+
+{% block content %}
+
+<section class="destination-header">
+    <div class="container">
+        <div class="destination-label">TENTANG NARA</div>
+        <h1>Nusantara Artificial Recommendation Assistant</h1>
+        <p>
+            Sistem rekomendasi destinasi wisata Indonesia dan penyusun rencana perjalanan otomatis
+            berbasis aturan (Rule-Based Reasoning).
+        </p>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">✦</div>
+                <h3>9 Aturan Pencocokan</h3>
+                <p>
+                    Mengevaluasi kategori wisata, estimasi budget, durasi perjalanan, aktivitas utama &amp; pendukung,
+                    wilayah pulau, bulan keberangkatan, gaya perjalanan, hingga partner liburan.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⌁</div>
+                <h3>100 Destinasi Nusantara</h3>
+                <p>
+                    Dilengkapi informasi provinsi, kategori wisata, estimasi biaya, waktu terbaik berkunjung,
+                    dan daftar aktivitas di seluruh Indonesia.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">◷</div>
+                <h3>Itinerary Otomatis</h3>
+                <p>
+                    Menyusun jadwal kegiatan harian (Pagi, Siang, Sore/Malam) secara terstruktur sesuai durasi
+                    perjalanan yang Anda pilih.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Siap menemukan destinasi berikutnya?</h2>
+        <p>Biarkan NARA membantu menemukan perjalanan yang sesuai denganmu.</p>
+        <a href="/rekomendasi" class="btn-primary">Coba NARA Sekarang →</a>
+    </div>
+</section>
+
+{% endblock %}

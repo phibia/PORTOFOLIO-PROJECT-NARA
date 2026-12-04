@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}
+Destinasi Wisata — NARA
+{% endblock %}
+
+{% block content %}
+
+<section class="destination-header">
+    <div class="container">
+        <div class="destination-label">NARA TRAVEL</div>
+        <h1>Jelajahi Destinasi Indonesia</h1>
+        <p>Temukan berbagai destinasi menarik di Indonesia untuk perjalanan berikutnya.</p>
+    </div>
+</section>
+
+<section class="destinations">
+    <div class="container">
+        <form method="GET" action="{{ url_for('destinasi') }}" class="catalog-toolbar">
+            <div class="catalog-search-row">
+                <div class="catalog-search-box">
+                    <input type="text"
+                           name="q"
+                           value="{{ filters.q }}"
+                           placeholder="Cari nama destinasi, provinsi, atau aktivitas (misal: Bromo, snorkeling, candi)..."
+                           aria-label="Cari destinasi">
+                </div>
+                <button type="submit" class="btn-primary catalog-submit-btn">
+                    Cari Destinasi
+                </button>
+                {% if filters.q or filters.kategori or filters.provinsi or filters.budget or filters.sort != 'nama_asc' %}
+                <a href="{{ url_for('destinasi') }}" class="btn-outline-reset">Reset</a>
+                {% endif %}
+            </div>
+
+            <div class="catalog-filter-grid">
+                <div class="catalog-filter-item">
+                    <label for="filter-kategori">Kategori</label>
+                    <select name="kategori" id="filter-kategori" onchange="this.form.submit()">
+                        <option value="">Semua Kategori</option>
+                        <option value="Alam" {% if filters.kategori == 'Alam' %}selected{% endif %}>Alam</option>
+                        <option value="Bahari" {% if filters.kategori == 'Bahari' %}selected{% endif %}>Bahari</option>
+                        <option value="Budaya" {% if filters.kategori == 'Budaya' %}selected{% endif %}>Budaya</option>
+                    </select>
+                </div>
+                <div class="catalog-filter-item">
+                    <label for="filter-provinsi">Provinsi</label>
+                    <select name="provinsi" id="filter-provinsi" onchange="this.form.submit()">
+                        <option value="">Semua Provinsi</option>
+                        {% for prov in provinces %}
+                        <option value="{{ prov }}" {% if filters.provinsi == prov %}selected{% endif %}>{{ prov }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="catalog-filter-item">
+                    <label for="filter-budget">Kisaran Budget</label>
+                    <select name="budget" id="filter-budget" onchange="this.form.submit()">
+                        <option value="">Semua Budget</option>
+                        <option value="0-1000000" {% if filters.budget == '0-1000000' %}selected{% endif %}>Di bawah Rp1.000.000</option>
+                        <option value="1000000-3000000" {% if filters.budget == '1000000-3000000' %}selected{% endif %}>Rp1.000.000 - Rp3.000.000</option>
+                        <option value="3000000-5000000" {% if filters.budget == '3000000-5000000' %}selected{% endif %}>Rp3.000.000 - Rp5.000.000</option>
+                        <option value="5000000-999999999" {% if filters.budget == '5000000-999999999' %}selected{% endif %}>Di atas Rp5.000.000</option>
+                    </select>
+                </div>
+                <div class="catalog-filter-item">
+                    <label for="filter-sort">Urutkan Berdasarkan</label>
+                    <select name="sort" id="filter-sort" onchange="this.form.submit()">
+                        <option value="nama_asc" {% if filters.sort == 'nama_asc' %}selected{% endif %}>Nama (A – Z)</option>
+                        <option value="nama_desc" {% if filters.sort == 'nama_desc' %}selected{% endif %}>Nama (Z – A)</option>
+                        <option value="budget_asc" {% if filters.sort == 'budget_asc' %}selected{% endif %}>Budget Termurah</option>
+                        <option value="budget_desc" {% if filters.sort == 'budget_desc' %}selected{% endif %}>Budget Termahal</option>
+                        <option value="durasi_asc" {% if filters.sort == 'durasi_asc' %}selected{% endif %}>Durasi Tersingkat</option>
+                        <option value="durasi_desc" {% if filters.sort == 'durasi_desc' %}selected{% endif %}>Durasi Terlama</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+
+        <div class="catalog-meta">
+            <span>Menampilkan <strong>{{ destinations|length }}</strong> dari <strong>{{ total_semua }}</strong> destinasi</span>
+            <a href="{{ url_for('favorit') }}" class="catalog-fav-shortcut">♥ Lihat Daftar Favorit ({{ favorite_count }}) →</a>
+        </div>
+
+        {% if destinations %}
+        <div class="destination-grid">
+            {% for destination in destinations %}
+            {% set is_fav = destination.id in favorite_ids %}
+            <div class="destination-card">
+                <div class="destination-image">
+                    <img src="{{ url_for('static', filename=destination.image_path) }}"
+                         alt="{{ destination.name }}"
+                         loading="lazy"
+                         data-fallback="{{ url_for('static', filename='images/destination-fallback.svg') }}"
+                         onerror="this.onerror=null;this.src=this.dataset.fallback;">
+                    <span>{{ destination.province }}</span>
+                    <form method="POST" action="{{ url_for('toggle_favorit', id=destination.id) }}" class="fav-card-form js-fav-form">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <button type="submit" class="fav-icon-btn {% if is_fav %}is-favorite{% endif %}" aria-label="{% if is_fav %}Hapus dari Favorit{% else %}Tambah ke Favorit{% endif %}" title="{% if is_fav %}Tersimpan di Favorit{% else %}Tambah ke Favorit{% endif %}">
+                            {% if is_fav %}♥{% else %}♡{% endif %}
+                        </button>
+                    </form>
+                </div>
+                <div class="destination-content">
+                    <div class="destination-category">{{ destination.category }}</div>
+                    <h3>{{ destination.name }}</h3>
+                    <p>{{ destination.description }}</p>
+                    <div class="destination-info">
+                        <span>💰 {{ destination.budget }}</span>
+                        <span>⏱️ {{ destination.duration }}</span>
+                    </div>
+                    <a href="/destinasi/{{ destination.id }}" class="detail-button">Lihat Detail →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="hasil-kosong">
+            <div class="empty-icon">⌁</div>
+            <h3>Tidak ada destinasi yang cocok</h3>
+            <p>Coba gunakan kata kunci lain atau atur ulang filter pencarian katalog.</p>
+            <a href="{{ url_for('destinasi') }}" class="btn-primary" style="margin-top: 16px;">Tampilkan Semua Destinasi</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

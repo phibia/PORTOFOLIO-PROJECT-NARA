@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ destination.name }} — NARA
+{% endblock %}
+
+{% block content %}
+{% set is_fav = destination.id in favorite_ids %}
+<section class="detail-header">
+    <div class="container">
+        <div class="detail-top-bar">
+            <a href="/destinasi" class="back-button">← Kembali ke Destinasi</a>
+            <form method="POST" action="{{ url_for('toggle_favorit', id=destination.id) }}" class="js-fav-form">
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="fav-detail-btn {% if is_fav %}is-favorite{% endif %}" data-label-active="♥ Tersimpan di Favorit" data-label-inactive="♡ Tambah ke Favorit">
+                    {% if is_fav %}♥ Tersimpan di Favorit{% else %}♡ Tambah ke Favorit{% endif %}
+                </button>
+            </form>
+        </div>
+        <div class="detail-layout">
+            <div class="detail-hero-image">
+                <img src="{{ url_for('static', filename=destination.image_path) }}" alt="{{ destination.name }}" data-fallback="{{ url_for('static', filename='images/destination-fallback.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
+            </div>
+            <div class="detail-main">
+                <div class="detail-category">{{ destination.category }}</div>
+                <h1>{{ destination.name }}</h1>
+                <div class="detail-location">📍 {{ destination.province }}</div>
+                <p class="detail-description">{{ destination.description }}</p>
+            </div>
+            <div class="detail-summary">
+                <div><span>💰 Estimasi Budget</span><strong>{{ destination.budget }}</strong></div>
+                <div><span>⏱️ Durasi</span><strong>{{ destination.duration }}</strong></div>
+                <div><span>☀️ Waktu Terbaik</span><strong>{{ destination.best_time }}</strong></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="detail-content">
+    <div class="container">
+        <div class="detail-grid">
+            <div class="detail-box">
+                <h2>Aktivitas yang Bisa Dilakukan</h2>
+                <p>Beberapa aktivitas yang dapat dilakukan di destinasi ini:</p>
+                <div class="activity-list">
+                    {% for activity in destination.activities %}
+                    <div class="activity-item"><span>✓</span>{{ activity }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="nara-box">
+                <div class="nara-small-icon">✦</div>
+                <h3>Rekomendasi NARA</h3>
+                <p>Destinasi ini dapat menjadi pilihan menarik untuk perjalananmu. Gunakan fitur rekomendasi NARA untuk menemukan destinasi lain yang memiliki karakteristik serupa.</p>
+                <a href="/rekomendasi" class="btn-primary">Cari Rekomendasi →</a>
+                <a href="{{ url_for('itinerary', id=destination.id) }}" class="btn-secondary detail-itinerary-button">✦ Buat Itinerary →</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

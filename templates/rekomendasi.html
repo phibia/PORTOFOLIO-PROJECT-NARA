@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}
+Rekomendasi — NARA
+{% endblock %}
+
+{% block content %}
+<section class="destination-header recommendation-hero">
+    <div class="container">
+        <div class="destination-label">NARA REKOMENDASI</div>
+        <h1>Temukan Destinasi yang Cocok untukmu</h1>
+        <p>Masukkan hingga 9 preferensi perjalananmu. NARA mengevaluasi setiap destinasi dengan sistem berbasis aturan (Rule-Based Reasoning).</p>
+    </div>
+</section>
+
+<section class="rekomendasi-section">
+    <div class="container">
+        <form class="preference-form" method="POST" action="/rekomendasi">
+            <div class="form-intro">
+                <span class="form-icon">✦</span>
+                <div>
+                    <h2>Atur Preferensi Perjalanan (9 Kriteria)</h2>
+                    <p>Semakin lengkap pilihanmu, semakin akurat analisis alasan rekomendasi NARA.</p>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="kategori">1. Jenis Wisata</label>
+                    <select name="kategori" id="kategori">
+                        <option value="">Semua Kategori</option>
+                        <option value="Alam" {% if preferensi.kategori == "Alam" %}selected{% endif %}>Alam</option>
+                        <option value="Bahari" {% if preferensi.kategori == "Bahari" %}selected{% endif %}>Bahari</option>
+                        <option value="Budaya" {% if preferensi.kategori == "Budaya" %}selected{% endif %}>Budaya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="budget">2. Estimasi Budget</label>
+                    <select name="budget" id="budget">
+                        <option value="">Semua Budget</option>
+                        <option value="0-1000000" {% if preferensi.budget == "0-1000000" %}selected{% endif %}>Di bawah Rp1.000.000</option>
+                        <option value="1000000-3000000" {% if preferensi.budget == "1000000-3000000" %}selected{% endif %}>Rp1.000.000 - Rp3.000.000</option>
+                        <option value="3000000-5000000" {% if preferensi.budget == "3000000-5000000" %}selected{% endif %}>Rp3.000.000 - Rp5.000.000</option>
+                        <option value="5000000-999999999" {% if preferensi.budget == "5000000-999999999" %}selected{% endif %}>Di atas Rp5.000.000</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="durasi">3. Durasi Perjalanan</label>
+                    <select name="durasi" id="durasi">
+                        <option value="">Semua Durasi</option>
+                        <option value="1-2" {% if preferensi.durasi == "1-2" %}selected{% endif %}>1 - 2 Hari</option>
+                        <option value="3-4" {% if preferensi.durasi == "3-4" %}selected{% endif %}>3 - 4 Hari</option>
+                        <option value="5-7" {% if preferensi.durasi == "5-7" %}selected{% endif %}>5 - 7 Hari</option>
+                        <option value="8-99" {% if preferensi.durasi == "8-99" %}selected{% endif %}>Lebih dari 7 Hari</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="aktivitas">4. Aktivitas Utama</label>
+                    <select name="aktivitas" id="aktivitas">
+                        <option value="">Semua Aktivitas</option>
+                        {% for act in ["Fotografi", "Snorkeling", "Diving", "Pantai", "Kuliner", "Trekking", "Sunrise", "Budaya & Sejarah", "Island Hopping", "Santai / Healing"] %}
+                        <option value="{{ act }}" {% if preferensi.aktivitas == act %}selected{% endif %}>{{ act }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="aktivitas_kedua">5. Aktivitas Pendukung (Opsional)</label>
+                    <select name="aktivitas_kedua" id="aktivitas_kedua">
+                        <option value="">Tidak Ada</option>
+                        {% for act in ["Fotografi", "Snorkeling", "Diving", "Pantai", "Kuliner", "Trekking", "Sunrise", "Budaya & Sejarah", "Island Hopping", "Santai / Healing"] %}
+                        <option value="{{ act }}" {% if preferensi.aktivitas_kedua == act %}selected{% endif %}>{{ act }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="wilayah">6. Wilayah / Gugus Pulau</label>
+                    <select name="wilayah" id="wilayah">
+                        <option value="">Semua Wilayah</option>
+                        {% for wil in ["Sumatera", "Jawa", "Bali & Nusa Tenggara", "Kalimantan", "Sulawesi", "Maluku & Papua"] %}
+                        <option value="{{ wil }}" {% if preferensi.wilayah == wil %}selected{% endif %}>{{ wil }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bulan">7. Bulan Keberangkatan</label>
+                    <select name="bulan" id="bulan">
+                        <option value="">Kapan Saja</option>
+                        {% for bln in ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"] %}
+                        <option value="{{ bln }}" {% if preferensi.bulan == bln %}selected{% endif %}>{{ bln }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="gaya_perjalanan">8. Gaya Perjalanan</label>
+                    <select name="gaya_perjalanan" id="gaya_perjalanan">
+                        <option value="">Semua Gaya</option>
+                        {% for gaya in ["Santai & Healing", "Eksplorasi & Budaya", "Petualangan"] %}
+                        <option value="{{ gaya }}" {% if preferensi.gaya_perjalanan == gaya %}selected{% endif %}>{{ gaya }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="partner">9. Partner Perjalanan</label>
+                    <select name="partner" id="partner">
+                        <option value="">Semua Partner</option>
+                        {% for ptn in ["Solo / Backpacker", "Pasangan", "Keluarga", "Teman / Rombongan"] %}
+                        <option value="{{ ptn }}" {% if preferensi.partner == ptn %}selected{% endif %}>{{ ptn }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary form-submit">✦ Analisis dengan NARA →</button>
+        </form>
+
+        {% if hasil is not none %}
+        <div class="rekomendasi-hasil">
+            {% if hasil %}
+                <div class="result-heading">
+                    <div>
+                        <span class="result-kicker">HASIL REKOMENDASI DARI YANG TERBAIK HINGGA ALTERNATIF</span>
+                        <h2 class="hasil-title">Pilihan NARA untuk perjalananmu ({{ hasil|length }} Destinasi)</h2>
+                    </div>
+                    <div class="result-note">SAYA MEREKOMENDASIKAN UNTUK ANDA</div>
+                </div>
+                <div class="destination-grid recommendation-grid">
+                    {% for item in hasil %}
+                    {% set is_fav = item.destinasi.id in favorite_ids %}
+                    <div class="destination-card recommendation-card">
+                        <div class="destination-image">
+                            <img src="{{ url_for('static', filename=item.destinasi.image_path) }}" alt="{{ item.destinasi.name }}" loading="lazy" data-fallback="{{ url_for('static', filename='images/destination-fallback.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
+                            <span>{{ item.destinasi.province }}</span>
+                            <form method="POST" action="{{ url_for('toggle_favorit', id=item.destinasi.id) }}" class="fav-card-form fav-card-form-left js-fav-form">
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                <button type="submit" class="fav-icon-btn {% if is_fav %}is-favorite{% endif %}" aria-label="{% if is_fav %}Hapus dari Favorit{% else %}Tambah ke Favorit{% endif %}" title="{% if is_fav %}Tersimpan di Favorit{% else %}Tambah ke Favorit{% endif %}">
+                                    {% if is_fav %}♥{% else %}♡{% endif %}
+                                </button>
+                            </form>
+                            <div class="star-badge" aria-label="{{ item.skor }} dari 5 bintang">
+                                {% for i in range(item.skor) %}★{% endfor %}
+                                {% for i in range(5 - item.skor) %}<span class="star-empty">★</span>{% endfor %}
+                            </div>
+                        </div>
+                        <div class="destination-content">
+                            <div class="recommendation-label">{{ item.label }}</div>
+                            <div class="destination-category">{{ item.destinasi.category }}</div>
+                            <h3>{{ item.destinasi.name }}</h3>
+                            <p>{{ item.destinasi.description }}</p>
+                            <div class="destination-info">
+                                <span>💰 {{ item.destinasi.budget }}</span>
+                                <span>⏱️ {{ item.destinasi.duration }}</span>
+                            </div>
+                            <div class="reasoning-box">
+                                <div class="reasoning-title">✦ Mengapa direkomendasikan?</div>
+                                {% for alasan in item.alasan %}<div class="reason-item"><span>✓</span>{{ alasan }}</div>{% endfor %}
+                                {% if item.catatan %}
+                                <div class="reasoning-subtitle">Catatan</div>
+                                {% for catatan in item.catatan %}<div class="reason-item reason-muted"><span>•</span>{{ catatan }}</div>{% endfor %}
+                                {% endif %}
+                                <div class="reason-summary">{{ item.ringkasan }}</div>
+                            </div>
+                            <a href="/destinasi/{{ item.destinasi.id }}" class="detail-button">Lihat Detail →</a>
+                            <a href="{{ url_for('itinerary', id=item.destinasi.id) }}" class="btn-primary itinerary-button">✦ Buat Itinerary →</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="hasil-kosong">
+                    <div class="empty-icon">⌁</div>
+                    <h3>Belum menemukan rekomendasi</h3>
+                    <p>Coba pilih kombinasi kategori, budget, durasi, atau wilayah yang lebih luas.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

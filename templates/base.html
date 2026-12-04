@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NARA{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar no-print">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                NARA<span>.</span>
+            </a>
+            <div class="nav-menu">
+                <a href="/">Beranda</a>
+                <a href="/destinasi">Destinasi</a>
+                <a href="/rekomendasi">Rekomendasi</a>
+                <a href="/favorit" class="nav-fav-link">
+                    ♥ Favorit
+                    <span class="nav-fav-badge" id="nav-fav-count">{{ favorite_count }}</span>
+                </a>
+                <a href="/tentang">Tentang</a>
+            </div>
+            <a href="/rekomendasi" class="nav-button">Mulai Sekarang</a>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="no-print">
+        <div class="container footer-content">
+            <div>
+                <h3>NARA<span>.</span></h3>
+                <p>Nusantara Artificial Recommendation Assistant</p>
+            </div>
+            <div>
+                <p>© 2026 NARA. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener("submit", async function (e) {
+        const form = e.target;
+        if (!form.classList.contains("js-fav-form")) return;
+
+        e.preventDefault();
+        const btn = form.querySelector("button");
+        if (btn) btn.disabled = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                }
+            });
+            if (!response.ok) {
+                form.submit();
+                return;
+            }
+            const data = await response.json();
+            const badge = document.getElementById("nav-fav-count");
+            if (badge) badge.textContent = data.favorite_count;
+
+            if (btn) {
+                if (data.is_favorite) {
+                    btn.classList.add("is-favorite");
+                    btn.setAttribute("aria-label", "Hapus dari Favorit");
+                    btn.setAttribute("title", "Tersimpan di Favorit");
+                    if (btn.dataset.labelActive) {
+                        btn.innerHTML = btn.dataset.labelActive;
+                    } else {
+                        btn.textContent = "♥";
+                    }
+                } else {
+                    btn.classList.remove("is-favorite");
+                    btn.setAttribute("aria-label", "Tambah ke Favorit");
+                    btn.setAttribute("title", "Tambah ke Favorit");
+                    if (btn.dataset.labelInactive) {
+                        btn.innerHTML = btn.dataset.labelInactive;
+                    } else {
+                        btn.textContent = "♡";
+                    }
+                }
+            }
+        } catch (err) {
+            form.submit();
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
